@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html>1
+<head>
+  <title>Bhargav Cloths</title>
+</head>
+<body>
+
+<h2>Bhargav Cloths</h2>
+
+<h3>Login</h3>
+<input id="email" placeholder="Email">
+<input id="password" placeholder="Password" type="password">
+<button onclick="login()">Login</button>
+
+<h3>Products</h3>
+<div id="products"></div>
+
+<script>
+const API = "http://localhost:5000/api";
+
+function login(){
+ fetch(API+"/login",{
+  method:"POST",
+  headers:{"Content-Type":"application/json"},
+  body:JSON.stringify({
+    email:email.value,
+    password:password.value
+  })
+ }).then(r=>r.json()).then(d=>{
+  localStorage.token=d.token;
+  alert("Login success");
+  loadProducts();
+ });
+}
+
+function loadProducts(){
+ fetch(API+"/products")
+ .then(r=>r.json())
+ .then(data=>{
+  products.innerHTML="";
+  data.forEach(p=>{
+    products.innerHTML+=`
+      <div>
+        <h4>${p.name}</h4>
+        <p>₹${p.price}</p>
+        <button onclick="pay(${p.price})">Buy</button>
+      </div>
+    `;
+  });
+ });
+}
+
+// Razorpay
+function pay(amount){
+ var options = {
+  key: "YOUR_RAZORPAY_KEY",
+  amount: amount*100,
+  currency: "INR",
+  name: "Bhargav Cloths",
+  handler: function (res){
+    alert("Payment Success "+res.razorpay_payment_id);
+  }
+ };
+ var rzp = new Razorpay(options);
+ rzp.open();
+}
+</script>
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+
+</body>
+</html>
